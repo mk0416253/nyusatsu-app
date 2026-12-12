@@ -1,0 +1,50 @@
+"""実行: python -m collector.run [--config config.yaml] [--no-enrich] [--sample]"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+import yaml
+
+from . import enrich, kkj, sites, store
+from .common import Http
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--db", default="data/tenders.sqlite")
+    ap.add_argument("--out", default="docs/data.json")
+    ap.add_argument("--no-enrich", action="store_true")
+    a = ap.parse_args(argv)
+
+    cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
+    con = store.open_db(a.db)
+    wt = cfg["work_types"]
+    kws = cfg["kkj"]["keywords"]
+
+    if cfg["kkj"].get("enabled"):
+        http = Http(cfg["user_agent"], float(cfg["kkj"].get("request_interval_sec", 1)))
+        items = kkj.collect(cfg, http, wt)
+        print("kkj:", "新規%d 更新%d" % store.upsert(con, items))
+
+    if cfg["sites"].get("enabled"):
+        items = sites.collect(cfg, kws, wt)
+        print("sites:", "新規%d 更新%d" % store.upsert(con, items))
+
+    if cfg["enrich"].get("enabled") and not a.no_enrich:
+        http = Http(cfg["user_agent"], 1.5)
+        todo = store.pending_enrich(con, int(cfg["enrich"]["max_per_run"]))
+        for it in todo:
+            enrich.enrich_item(it, http, int(cfg["enrich"]["max_pdf_pages"]))
+            it["enriched"] = True  # 失敗しても再試行ループを避ける
+        store.upsert(con, todo)
+        print(f"enrich: {len(todo)}件")
+
+    n = store.export_json(con, a.out)
+    print(f"出力: {a.out} ({n}件)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

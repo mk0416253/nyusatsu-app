@@ -1,0 +1,29 @@
+# 個別HPの入札公告ページを巡回する設定。
+# 官公需ポータルに載らない案件(UR、NEXCO、各市HPの独自掲載など)を補完します。
+# 使い方: enabled を true にし、url を実際の「入札公告一覧ページ」に差し替えてください。
+#
+#   name:         表示用の発注機関名
+#   url:          公告一覧ページ(複数可)
+#   level:        国 / 都道府県 / 市区町村 / 独法・公社
+#   prefecture:   都道府県名(任意)
+#   link_include: リンク文字列にこの語のいずれかを含むものだけ拾う(空なら全リンクをキーワード判定)
+#   pagination:   次ページのリンク文字列(例: "次へ")。最大 max_pages まで追う
+
+sites:
+  - name: 例)○○市 入札公告
+    enabled: false
+    level: 市区町村
+    prefecture: 東京都
+    urls:
+      - https://www.city.example.lg.jp/nyusatsu/koukoku/index.html
+    link_include: ["公告", "入札", "設計", "監理"]
+    pagination: "次へ"
+    max_pages: 3
+
+  - name: 例)○○機構 調達情報
+    enabled: false
+    level: 独法・公社
+    urls:
+      - https://www.example.go.jp/procurement/index.html
+    link_include: []
+    max_pages: 2

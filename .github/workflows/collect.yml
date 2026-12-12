@@ -1,0 +1,24 @@
+name: collect-and-publish
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 毎日 06:00 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m collector.run
+      - name: commit data
+        run: |
+          git config user.name "collector-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data docs/data.json
+          git diff --cached --quiet || git commit -m "update tender data"
+          git push
+# 公開: リポジトリ Settings > Pages > Branch: main / Folder: /docs

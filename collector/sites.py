@@ -160,13 +160,14 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
     excl = [norm(x) for x in flt.get("exclude_terms", [])]
     final, html = _get_html(http, site, url)
     soup = BeautifulSoup(html, "html.parser")
-    match = norm(site.get("bundle_match", "入札"))
+    bm = site.get("bundle_match", "入札")
+    matches = [norm(x) for x in (bm if isinstance(bm, list) else [bm])]
     cutoff = (today() - timedelta(days=int(site.get("bundle_days", 45)))).isoformat()
     out, seen = [], set()
     for a in soup.find_all("a", href=True):
         label = norm(a.get_text(" ", strip=True))
         href = urljoin(final, a["href"])
-        if match not in label or href in seen:
+        if not any(m in label for m in matches) or href in seen:
             continue
         seen.add(href)
         d = (all_dates(label) or [None])[0]
@@ -188,7 +189,7 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
                 hits.append(line.strip()[:120])
         if not hits:
             continue
-        proc = "一般競争入札" if "一般競争" in (label + text[:3000]) else ""
+        proc = "指名競争入札" if "指名" in label else ("一般競争入札" if ("一般" in label or "一般競争" in text[:3000]) else "")
         out.append({
             "id": "site-" + hashlib.sha1(href.encode()).hexdigest()[:16], "source": "site",
             "title": f"{label} {hits[0][:60]}" + (f" ほか{len(hits) - 1}件" if len(hits) > 1 else ""), "org": site["name"],

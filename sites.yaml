@@ -21,7 +21,7 @@ sites:
     urls:
       - https://www.city.tsuyama.lg.jp/article?articleId=69d4b45193498a3390fcd4d7   # 入札関連情報(日付ごとの予定PDF)
     bundle: true      # 「11月27日(一般)」などのPDFの中身を読んで設計・監理等の行を拾う
-    bundle_match: "一般"
+    bundle_match: ["一般", "指名"]   # 「11月27日(一般)」「1月7日(指名)」の両方
     bundle_days: 60
     max_pages: 1
 

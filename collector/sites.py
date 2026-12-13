@@ -177,6 +177,8 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
         except Exception as e:
             log(f"[site] 文書取得失敗 {href}: {e}")
             continue
+        if len(seen) <= 3:
+            log(f"[debug] 文書 {label} 本文{len(text)}文字 先頭: {text[:150].replace(chr(10), ' ')}")
         hits = []
         for line in re.split(r"[\n\r]+", text):
             if any(t in line for t in terms) and any(b in line for b in bterms) and not any(x in line for x in excl):
@@ -229,6 +231,11 @@ def _collect_site(site: dict, cfg: dict, keywords: list[str], work_types: dict, 
             except Exception as e:
                 log(f"[site] 失敗 {site['name']} {url}: {e}")
                 break
+            if not items and (site.get("render") == "js" or site.get("debug") or sc.get("debug")):
+                links = BeautifulSoup(html, "html.parser").find_all("a", href=True)
+                log(f"[debug] {site['name']} {final}: 本文{len(html)}文字 リンク{len(links)}本")
+                for a in links[:40]:
+                    log(f"[debug]   {norm(a.get_text(' ', strip=True))[:50]} | {urljoin(final, a['href'])[:110]}")
             for it in items:
                 if sc.get("only_general_competition", True) and not is_general_competition(it["procedure"], it["title"], it["summary"]):
                     continue
@@ -243,6 +250,8 @@ def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list
     sc = cfg["sites"]
     with open(sc["file"], encoding="utf-8") as f:
         sites = [x for x in (yaml.safe_load(f) or {}).get("sites", []) if x.get("enabled")]
+    if sc.get("only"):
+        sites = [x for x in sites if sc["only"] in x["name"]]
     js = [x for x in sites if x.get("render") == "js"]
     plain = [x for x in sites if x.get("render") != "js"]
     out: dict[str, dict] = {}

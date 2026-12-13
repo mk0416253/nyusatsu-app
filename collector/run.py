@@ -20,6 +20,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-enrich", action="store_true")
     ap.add_argument("--sites-only", action="store_true", help="自治体HPの巡回だけ行う")
     ap.add_argument("--skip-sites", action="store_true", help="自治体HPの巡回を省く(10分更新用)")
+    ap.add_argument("--only", help="名前にこの文字を含む自治体だけ巡回(動作確認用)")
     ap.add_argument("--past-days", type=int, help="取得する過去日数を上書き(高頻度の差分更新用)")
     ap.add_argument("--enrich-max", type=int, help="本文深掘りの最大件数を上書き")
     a = ap.parse_args(argv)
@@ -30,6 +31,9 @@ def main(argv=None) -> int:
     if a.enrich_max is not None:
         cfg["enrich"]["max_per_run"] = a.enrich_max
         cfg["enrich"]["time_budget_min"] = min(3, cfg["enrich"].get("time_budget_min", 8))
+    if a.only:
+        cfg["sites"]["only"] = a.only
+        cfg["sites"]["debug"] = True
     con = store.open_db(a.db)
     print("前回データ復元:", store.load_snapshot(con, a.snapshot), "件", flush=True)
     wt = cfg["work_types"]

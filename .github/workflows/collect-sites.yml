@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "20 */3 * * *"   # 3時間ごと: 自治体HP(sites.yaml)の巡回
   workflow_dispatch:
+    inputs:
+      only:
+        description: "動作確認用: 名前にこの文字を含む自治体だけ(例: 津山)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -27,7 +31,7 @@ jobs:
           mkdir -p data
           git fetch --depth=1 origin data 2>/dev/null && git show FETCH_HEAD:tenders.jsonl.gz > data/tenders.jsonl.gz || echo "初回: 前回データなし"
       - name: collect (municipal sites only)
-        run: python -m collector.run --sites-only --enrich-max 30
+        run: python -m collector.run --sites-only --enrich-max 30 ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
       - name: publish to data branch
         if: always()
         run: |

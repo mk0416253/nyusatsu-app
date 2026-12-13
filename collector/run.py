@@ -46,6 +46,7 @@ def main(argv=None) -> int:
         store.export_json(con, a.out); store.save_snapshot(con, a.snapshot)  # 先に保存(深掘りが長引いても結果は残す)
 
     if cfg["sites"].get("enabled") and not a.skip_sites:
+        cfg["_known_ids"] = {r[0] for r in con.execute("SELECT id FROM tenders")}
         items = sites.collect(cfg, kws, wt)
         print("sites:", "新規%d 更新%d" % store.upsert(con, items))
 

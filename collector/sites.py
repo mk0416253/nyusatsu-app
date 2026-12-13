@@ -176,6 +176,9 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
             d = parse_date(f"{m[1]}-{m[2]}-{m[3]}") if m else None
         if d and d < cutoff:
             continue
+        doc_id = "site-" + hashlib.sha1(href.encode()).hexdigest()[:16]
+        if d and d < today().isoformat() and doc_id in cfg.get("_known_ids", ()):
+            continue  # 開札済みで取得済みの文書は再取得しない(10分ごとの更新を軽くする)
         try:
             text = norm(fetch_text(http, href, int(cfg["enrich"].get("max_pdf_pages", 6))))
         except Exception as e:

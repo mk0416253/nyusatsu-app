@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlparse
 import yaml
 from bs4 import BeautifulSoup
 
-from .common import Http, all_dates, today, classify_work, is_general_competition, is_priority_relevant, norm
+from .common import Http, all_dates, parse_date, today, classify_work, is_general_competition, is_priority_relevant, norm
 
 DOC_EXT = (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".zip")
 

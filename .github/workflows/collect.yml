@@ -20,19 +20,28 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
+      - name: restore previous data (from data branch)
+        run: |
+          mkdir -p data
+          git fetch --depth=1 origin data 2>/dev/null && git show FETCH_HEAD:tenders.jsonl.gz > data/tenders.jsonl.gz || echo "初回: 前回データなし"
       - name: collect (full)
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *'
         run: python -m collector.run
       - name: collect (incremental)
         if: github.event_name == 'schedule' && github.event.schedule != '0 21 * * *'
         run: python -m collector.run --past-days 3 --enrich-max 15
-      - name: commit data
+      - name: publish to data branch (履歴を残さず上書き)
         if: always()
         run: |
+          test -f docs/data.json || exit 0
+          rm -rf pub && mkdir pub
+          cp docs/index.html docs/data.json pub/
+          cp data/tenders.jsonl.gz pub/ 2>/dev/null || true
+          cd pub
+          git init -q -b data
           git config user.name "collector-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data docs/data.json
-          git diff --cached --quiet && exit 0
-          git commit -m "update tender data"
-          git pull --rebase -X theirs || true
-          git push
+          git add -A
+          git commit -q -m "data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+# 公開: Settings > Pages > Branch: data / Folder: (root)

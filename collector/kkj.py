@@ -9,7 +9,7 @@ import hashlib
 import xml.etree.ElementTree as ET
 from datetime import timedelta
 
-from .common import Http, classify_work, is_general_competition, norm, parse_date, today
+from .common import Http, classify_work, is_building_consulting, is_general_competition, norm, parse_date, today
 
 API = "https://www.kkj.go.jp/api/"
 CATEGORY = {"construction": "1", "goods": "2", "services": "3"}
@@ -29,7 +29,7 @@ def parse_xml(xml_bytes: bytes) -> tuple[int, list[dict]]:
     for r in root.iter("SearchResult"):
         title = _text(r, "ProjectName")
         key = _text(r, "Key") or _text(r, "ResultId") or title
-        desc = _text(r, "ProjectDescription")
+        desc = _text(r, "ProjectDescription")[:1500]
         atts = []
         for a in r.iter("Attachment"):
             atts.append({"name": _text(a, "Name"), "url": _text(a, "Uri")})
@@ -94,6 +94,8 @@ def collect(cfg: dict, http: Http, work_types: dict, log=print) -> list[dict]:
                         if k.get("only_general_competition", True) and not is_general_competition(
                             it["procedure"], it["title"], it["summary"]
                         ):
+                            continue
+                        if not is_building_consulting(it["title"], it["summary"], cfg.get("filter", {})):
                             continue
                         it["work_types"] = classify_work(it["title"] + " " + it["summary"], work_types)
                         found.setdefault(it["id"], it)

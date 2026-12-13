@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlparse
 import yaml
 from bs4 import BeautifulSoup
 
-from .common import Http, all_dates, classify_work, is_general_competition, norm
+from .common import Http, all_dates, classify_work, is_building_consulting, is_general_competition, norm
 
 DOC_EXT = (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".zip")
 
@@ -111,6 +111,8 @@ def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list
                     if sc.get("only_general_competition", True) and not is_general_competition(
                         it["procedure"], it["title"], it["summary"]
                     ):
+                        continue
+                    if not is_building_consulting(it["title"], it["summary"], cfg.get("filter", {})):
                         continue
                     out.setdefault(it["id"], it)
                 log(f"[site] {site['name']} p{page}: {len(items)}件")

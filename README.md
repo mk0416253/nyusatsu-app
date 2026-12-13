@@ -18,7 +18,7 @@ python -m pytest tests           # テスト
 ```
 - 対象キーワード・期間・都道府県は `config.yaml`
 - 個別HPは `sites.yaml` の `enabled: true` と `urls` を実際のページに変更
-- GitHubに置けば `.github/workflows/collect.yml` が毎朝6時に自動収集、Pagesで `docs/` を公開
+- GitHubに置けば `.github/workflows/collect.yml` が10分ごと(差分)・毎朝6時(全件)に自動収集。結果は `data` ブランチに上書き保存され、Pages(Branch: data / root)で公開します
 
 ## 注意
 - 条件は文章からの自動抽出です。見つからない項目は空欄(推測しません)。必ず公告原本を確認してください。

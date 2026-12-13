@@ -15,6 +15,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--db", default="data/tenders.sqlite")
+    ap.add_argument("--snapshot", default="data/tenders.jsonl.gz")
     ap.add_argument("--out", default="docs/data.json")
     ap.add_argument("--no-enrich", action="store_true")
     ap.add_argument("--past-days", type=int, help="取得する過去日数を上書き(高頻度の差分更新用)")
@@ -28,6 +29,7 @@ def main(argv=None) -> int:
         cfg["enrich"]["max_per_run"] = a.enrich_max
         cfg["enrich"]["time_budget_min"] = min(3, cfg["enrich"].get("time_budget_min", 8))
     con = store.open_db(a.db)
+    print("前回データ復元:", store.load_snapshot(con, a.snapshot), "件", flush=True)
     wt = cfg["work_types"]
     kws = cfg["kkj"]["keywords"]
 
@@ -35,7 +37,7 @@ def main(argv=None) -> int:
         http = Http(cfg["user_agent"], float(cfg["kkj"].get("request_interval_sec", 1)))
         items = kkj.collect(cfg, http, wt)
         print("kkj:", "新規%d 更新%d" % store.upsert(con, items), flush=True)
-        store.export_json(con, a.out)  # 先に保存(深掘りが長引いても結果は残す)
+        store.export_json(con, a.out); store.save_snapshot(con, a.snapshot)  # 先に保存(深掘りが長引いても結果は残す)
 
     if cfg["sites"].get("enabled"):
         items = sites.collect(cfg, kws, wt)
@@ -58,6 +60,7 @@ def main(argv=None) -> int:
         store.upsert(con, done)
         print(f"enrich: {len(done)}件 完了", flush=True)
 
+    store.save_snapshot(con, a.snapshot)
     n = store.export_json(con, a.out)
     print(f"出力: {a.out} ({n}件)")
     return 0

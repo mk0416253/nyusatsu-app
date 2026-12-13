@@ -1,6 +1,7 @@
 """SQLite保存 + 画面用 data.json 出力"""
 from __future__ import annotations
 
+import gzip
 import json
 import sqlite3
 from datetime import datetime
@@ -67,7 +68,7 @@ def export_json(con: sqlite3.Connection, out_path: str) -> int:
         it = json.loads(data)
         it["status"] = status_of(it)
         it["first_seen"] = first_seen
-        it.pop("summary", None) if len(it.get("summary", "")) > 1500 else None
+        it["summary"] = (it.get("summary") or "")[:300]
         items.append(it)
     items.sort(key=lambda i: (i.get("issue_date") or ""), reverse=True)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
@@ -80,3 +81,26 @@ def export_json(con: sqlite3.Connection, out_path: str) -> int:
         encoding="utf-8",
     )
     return len(items)
+
+
+def load_snapshot(con: sqlite3.Connection, path: str) -> int:
+    """前回の保存(jsonl.gz)をDBに復元"""
+    p = Path(path)
+    if not p.exists():
+        return 0
+    n = 0
+    with gzip.open(p, "rt", encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            con.execute("INSERT OR REPLACE INTO tenders VALUES (?,?,?,?,?)",
+                        (r["id"], json.dumps(r["data"], ensure_ascii=False), r["first_seen"], r["last_seen"], int(r["enriched"])))
+            n += 1
+    con.commit()
+    return n
+
+
+def save_snapshot(con: sqlite3.Connection, path: str) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        for id_, data, fs, ls, en in con.execute("SELECT id,data,first_seen,last_seen,enriched FROM tenders"):
+            f.write(json.dumps({"id": id_, "data": json.loads(data), "first_seen": fs, "last_seen": ls, "enriched": en}, ensure_ascii=False) + "\n")

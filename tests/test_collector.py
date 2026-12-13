@@ -49,3 +49,16 @@ def test_site_and_store():
         n = store.export_json(con, d + "/o.json")
         data = json.load(open(d + "/o.json"))
         assert n == 3 and {i["status"] for i in data["items"]} <= {"予定", "受付中", "終了"}
+
+
+def test_filter_and_snapshot():
+    from collector.common import is_building_consulting
+    f = yaml.safe_load(open("config.yaml"))["filter"]
+    assert is_building_consulting("○○小学校 耐震診断業務委託", "", f)
+    assert not is_building_consulting("道路設計業務委託", "市営住宅", f)
+    assert not is_building_consulting("庁舎清掃業務", "建物", f)
+    assert not is_building_consulting("文書管理システム設計", "庁舎", f)
+    _, items = kkj.parse_xml(XML)
+    with tempfile.TemporaryDirectory() as d:
+        con = store.open_db(d + "/a.sqlite"); store.upsert(con, items); store.save_snapshot(con, d + "/s.gz")
+        con2 = store.open_db(d + "/b.sqlite"); assert store.load_snapshot(con2, d + "/s.gz") == 2

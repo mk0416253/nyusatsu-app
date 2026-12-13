@@ -193,3 +193,13 @@ def is_general_competition(*texts: str) -> bool:
 def is_relevant(text: str, keywords: list[str]) -> bool:
     t = norm(text)
     return any(norm(k).split()[0] in t for k in keywords)
+
+
+def is_building_consulting(title: str, summary: str, f: dict) -> bool:
+    """建築コンサル業務らしい案件だけ残す(無関係な全文ヒットを除外)"""
+    t, full = norm(title), norm(title + " " + summary)
+    if any(norm(x) in t for x in f.get("exclude_terms", [])):
+        return False
+    if not any(norm(x) in t for x in f.get("title_terms", [])):
+        return False
+    return any(norm(x) in full for x in f.get("building_terms", []))

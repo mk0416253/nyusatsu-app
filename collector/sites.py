@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import timedelta
 from urllib.parse import urljoin, urlparse
 
 import yaml
 from bs4 import BeautifulSoup
 
-from .common import Http, all_dates, classify_work, is_general_competition, is_priority_relevant, norm
+from .common import Http, all_dates, today, classify_work, is_general_competition, is_priority_relevant, norm
 
 DOC_EXT = (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".zip")
 
@@ -97,6 +98,79 @@ def parse_list_page(html: str, base_url: str, site: dict, keywords: list[str], w
     return items, next_url
 
 
+def _get_html(http: Http, site: dict, url: str) -> tuple[str, str]:
+    if site.get("render") == "js":
+        return fetch_rendered(url)
+    r = http.get(url)
+    r.encoding = r.apparent_encoding or r.encoding
+    return r.url, r.text
+
+
+def expand_follow(http: Http, site: dict, url: str, log) -> list[str]:
+    """入口ページから「令和8年度入札一覧」のような下位ページのリンクを辿る(新しい順に limit 件)"""
+    fo = site.get("follow")
+    if not fo:
+        return [url]
+    final, html = _get_html(http, site, url)
+    soup = BeautifulSoup(html, "html.parser")
+    urls = []
+    for a in soup.find_all("a", href=True):
+        if norm(fo["match"]) in norm(a.get_text(" ", strip=True)):
+            u = urljoin(final, a["href"])
+            if u not in urls:
+                urls.append(u)
+    urls = urls[: int(fo.get("limit", 1))]
+    log(f"[site] {site['name']}: 下位ページ {len(urls)}件を巡回")
+    return urls
+
+
+def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict, log) -> list[dict]:
+    """「○月○日入札情報」のように1文書に複数案件がまとまるサイト用:
+    文書本文を読み、設計・監理・診断などに当たる行があれば1件として登録(行は概要に残す)"""
+    from .enrich import fetch_text
+
+    flt = cfg.get("filter", {})
+    terms = [norm(x) for x in flt.get("title_terms", [])]
+    bterms = [norm(x) for x in flt.get("building_terms", [])]
+    excl = [norm(x) for x in flt.get("exclude_terms", [])]
+    final, html = _get_html(http, site, url)
+    soup = BeautifulSoup(html, "html.parser")
+    match = norm(site.get("bundle_match", "入札"))
+    cutoff = (today() - timedelta(days=int(site.get("bundle_days", 45)))).isoformat()
+    out, seen = [], set()
+    for a in soup.find_all("a", href=True):
+        label = norm(a.get_text(" ", strip=True))
+        href = urljoin(final, a["href"])
+        if match not in label or href in seen:
+            continue
+        seen.add(href)
+        d = (all_dates(label) or [None])[0]
+        if d and d < cutoff:
+            continue
+        try:
+            text = norm(fetch_text(http, href, int(cfg["enrich"].get("max_pdf_pages", 6))))
+        except Exception as e:
+            log(f"[site] 文書取得失敗 {href}: {e}")
+            continue
+        hits = []
+        for line in re.split(r"[\n\r]+", text):
+            if any(t in line for t in terms) and any(b in line for b in bterms) and not any(x in line for x in excl):
+                hits.append(line.strip()[:120])
+        if not hits:
+            continue
+        proc = "一般競争入札" if "一般競争" in (label + text[:3000]) else ""
+        out.append({
+            "id": "site-" + hashlib.sha1(href.encode()).hexdigest()[:16], "source": "site",
+            "title": f"{label}(設計・監理等 {len(hits)}件含む)", "org": site["name"],
+            "prefecture": site.get("prefecture", ""), "city": "", "level": site.get("level", ""),
+            "category": "", "procedure": proc, "issue_date": d, "deadline": d, "opening_date": d,
+            "location": "", "summary": " / ".join(hits)[:1400], "url": href, "attachments": [],
+            "work_types": classify_work(" ".join(hits), work_types),
+        })
+    log(f"[site] {site['name']}: 文書{len(seen)}件を確認、該当{len(out)}件")
+    return out
+
+
 def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list[dict]:
     sc = cfg["sites"]
     with open(sc["file"], encoding="utf-8") as f:
@@ -107,7 +181,20 @@ def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list
     for site in sites:
         if not site.get("enabled"):
             continue
-        for url in site["urls"]:
+        urls = []
+        for u in site["urls"]:
+            try:
+                urls += expand_follow(http, site, u, log)
+            except Exception as e:
+                log(f"[site] 失敗 {site['name']} {u}: {e}")
+        for url in urls:
+            if site.get("bundle"):
+                try:
+                    for it in collect_bundle(http, site, url, cfg, work_types, log):
+                        out.setdefault(it["id"], it)
+                except Exception as e:
+                    log(f"[site] 失敗 {site['name']} {url}: {e}")
+                continue
             page, seen = 0, set()
             while url and url not in seen and page < int(site.get("max_pages", 1)):
                 seen.add(url)

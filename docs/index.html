@@ -46,6 +46,7 @@ button.more{width:100%;padding:12px;border:1px solid var(--ln);background:var(--
     <select id="cond"><option value="">条件: すべて</option></select>
   </div>
   <div class="row">
+    <select id="city" disabled><option value="">市区町村: 県を選択</option></select>
     <select id="level"><option value="">機関: すべて</option><option>国・独法等</option><option>都道府県</option><option>市区町村</option><option>独法・公社</option></select>
     <select id="sort"><option value="deadline">締切が近い順</option><option value="new">公告が新しい順</option><option value="amount">金額が大きい順</option></select>
   </div>
@@ -59,8 +60,22 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const yen=n=>n>=1e8?(n/1e8).toFixed(2).replace(/\.?0+$/,"")+"億円":n>=1e4?Math.round(n/1e4).toLocaleString()+"万円":n+"円";
 const fd=d=>d?d.replace(/^(\d{4})-(\d\d)-(\d\d)$/,(_,y,m,dd)=>`${y}/${+m}/${+dd}`):"—";
 function days(d){if(!d)return"";const t=Math.round((new Date(d)-new Date(new Date().toDateString()))/864e5);return t>=0?`(あと${t}日)`:""}
+function cityOf(i){
+  if(i.city)return i.city.replace(/^.{2,3}[都道府県]/,"");
+  const o=(i.org||"").replace(/^.{2,3}[都道府県](?=.+[市区町村])/,"");
+  const m=o.match(/^(.+?[市区町村])/);
+  return m&&!/^(法務|農林|国土|財務)/.test(m[1])?m[1]:"";
+}
+function refreshCities(){
+  const p=$("pref").value,c=$("city"),prev=c.value;
+  if(!p){c.innerHTML='<option value="">市区町村: 県を選択</option>';c.disabled=true;return}
+  const cnt={};ALL.filter(i=>i.prefecture===p).forEach(i=>{const k=i._city||"";cnt[k]=(cnt[k]||0)+1});
+  const names=Object.keys(cnt).filter(Boolean).sort((a,b)=>a.localeCompare(b,"ja"));
+  c.innerHTML='<option value="">市区町村: すべて ('+ALL.filter(i=>i.prefecture===p).length+')</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)} (${cnt[n]})</option>`).join("")+(cnt[""]?`<option value="__none">県・国の機関など (${cnt[""]})</option>`:"");
+  c.disabled=false;c.value=names.includes(prev)?prev:"";
+}
 async function init(){
-  const r=await fetch("data.json?"+Date.now());const j=await r.json();ALL=j.items;
+  const r=await fetch("data.json?"+Date.now());const j=await r.json();ALL=j.items;ALL.forEach(i=>i._city=cityOf(i));
   $("upd").textContent="更新 "+j.updated_at.replace("T"," ");
   fill("pref",[...new Set(ALL.map(i=>i.prefecture).filter(Boolean))].sort(),"都道府県");
   fill("work",[...new Set(ALL.flatMap(i=>i.work_types||[]))].sort(),"業務");
@@ -69,8 +84,8 @@ async function init(){
 }
 function fill(id,vals,label){const s=$(id);vals.forEach(v=>s.insertAdjacentHTML("beforeend",`<option>${esc(v)}</option>`))}
 function filtered(){
-  const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),p=$("pref").value,w=$("work").value,c=$("cond").value,l=$("level").value;
-  let a=ALL.filter(i=>(state==="active"?i.status!=="終了":i.status===state)&&(!p||i.prefecture===p)&&(!w||(i.work_types||[]).includes(w))&&(!c||(i.conditions||[]).includes(c))&&(!l||i.level===l));
+  const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),p=$("pref").value,w=$("work").value,c=$("cond").value,l=$("level").value,cy=$("city").value;
+  let a=ALL.filter(i=>(state==="active"?i.status!=="終了":i.status===state)&&(!p||i.prefecture===p)&&(!w||(i.work_types||[]).includes(w))&&(!c||(i.conditions||[]).includes(c))&&(!l||i.level===l)&&(!cy||(cy==="__none"?!i._city:i._city===cy)));
   if(q.length)a=a.filter(i=>{const h=(i.title+i.org+i.prefecture+i.city+(i.work_types||[]).join()+(i.conditions||[]).join()+(i.summary||"")).toLowerCase();return q.every(x=>h.includes(x))});
   const s=$("sort").value;
   if(s==="deadline")a.sort((x,y)=>state==="終了"?(y.deadline||"").localeCompare(x.deadline||""):(x.deadline||"9999").localeCompare(y.deadline||"9999"));
@@ -97,7 +112,7 @@ function card(i){
   <div class="chips">${chips||'<span class="org">条件: 公告原本を確認</span>'}</div>${docs?`<div class="docs">${docs}</div>`:""}</div>`;
 }
 $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));b.classList.add("on");state=b.dataset.s;shown=40;render()};
-["q","pref","work","cond","level","sort"].forEach(id=>$(id).addEventListener("input",()=>{shown=40;render()}));
+["q","pref","city","work","cond","level","sort"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="pref")refreshCities();shown=40;render()}));
 $("more").onclick=()=>{shown+=40;render()};
 init().catch(e=>{$("list").innerHTML='<div class="empty">data.json を読み込めません。収集を一度実行してください。</div>'});
 </script>

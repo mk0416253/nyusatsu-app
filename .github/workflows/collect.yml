@@ -25,7 +25,8 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - name: install browser (JS描画サイト用)
-        run: grep -q 'render: js' sites.yaml && python -m playwright install --with-deps chromium || true
+        run: |
+          if grep -q 'render: js' sites.yaml; then python -m playwright install --with-deps chromium; fi
       - name: restore previous data (from data branch)
         run: |
           mkdir -p data

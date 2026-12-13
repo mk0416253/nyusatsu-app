@@ -237,7 +237,7 @@ def _collect_site(site: dict, cfg: dict, keywords: list[str], work_types: dict, 
             if not items and (site.get("render") == "js" or site.get("debug") or sc.get("debug")):
                 links = BeautifulSoup(html, "html.parser").find_all("a", href=True)
                 log(f"[debug] {site['name']} {final}: 本文{len(html)}文字 リンク{len(links)}本")
-                for a in links[:40]:
+                for a in links[:int(site.get("debug_links", 200))]:
                     log(f"[debug]   {norm(a.get_text(' ', strip=True))[:50]} | {urljoin(final, a['href'])[:110]}")
             for it in items:
                 if sc.get("only_general_competition", True) and not is_general_competition(it["procedure"], it["title"], it["summary"]):

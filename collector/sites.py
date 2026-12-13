@@ -184,14 +184,14 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
             log(f"[debug] 文書 {label} 本文{len(text)}文字 先頭: {text[:150].replace(chr(10), ' ')}")
         hits = []
         for line in re.split(r"[\n\r]+", text):
-            if any(t in line for t in terms) and any(b in line for b in bterms) and not any(x in line for x in excl):
+            if any(t in line for t in terms + bterms) and not any(x in line for x in excl):
                 hits.append(line.strip()[:120])
         if not hits:
             continue
         proc = "一般競争入札" if "一般競争" in (label + text[:3000]) else ""
         out.append({
             "id": "site-" + hashlib.sha1(href.encode()).hexdigest()[:16], "source": "site",
-            "title": f"{label}(設計・監理等 {len(hits)}件含む)", "org": site["name"],
+            "title": f"{label} {hits[0][:60]}" + (f" ほか{len(hits) - 1}件" if len(hits) > 1 else ""), "org": site["name"],
             "prefecture": site.get("prefecture", ""), "city": "", "level": site.get("level", ""),
             "category": "", "procedure": proc, "issue_date": d, "deadline": d, "opening_date": d,
             "location": "", "summary": " / ".join(hits)[:1400], "url": href, "attachments": [],

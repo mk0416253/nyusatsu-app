@@ -9,7 +9,7 @@ import hashlib
 import xml.etree.ElementTree as ET
 from datetime import timedelta
 
-from .common import Http, classify_work, is_building_consulting, is_general_competition, norm, parse_date, today
+from .common import Http, classify_work, is_building_consulting, is_general_competition, is_priority_relevant, norm, parse_date, today
 
 API = "https://www.kkj.go.jp/api/"
 CATEGORY = {"construction": "1", "goods": "2", "services": "3"}
@@ -91,11 +91,17 @@ def collect(cfg: dict, http: Http, work_types: dict, log=print) -> list[dict]:
                         break
                     log(f"[kkj] kw={kw} cat={cat} start={start} hit={total} got={len(items)}")
                     for it in items:
+                        if pref and it["prefecture"] and it["prefecture"] not in cfg.get("priority_prefectures", []):
+                            continue
                         if k.get("only_general_competition", True) and not is_general_competition(
                             it["procedure"], it["title"], it["summary"]
                         ):
                             continue
-                        if not is_building_consulting(it["title"], it["summary"], cfg.get("filter", {})):
+                        flt = cfg.get("filter", {})
+                        if it["prefecture"] in cfg.get("priority_prefectures", []):
+                            if not is_priority_relevant(it["title"], flt):
+                                continue
+                        elif not is_building_consulting(it["title"], it["summary"], flt):
                             continue
                         it["work_types"] = classify_work(it["title"] + " " + it["summary"], work_types)
                         found.setdefault(it["id"], it)

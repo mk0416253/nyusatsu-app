@@ -62,3 +62,10 @@ def test_filter_and_snapshot():
     with tempfile.TemporaryDirectory() as d:
         con = store.open_db(d + "/a.sqlite"); store.upsert(con, items); store.save_snapshot(con, d + "/s.gz")
         con2 = store.open_db(d + "/b.sqlite"); assert store.load_snapshot(con2, d + "/s.gz") == 2
+
+
+def test_priority():
+    from collector.common import is_priority_relevant
+    f = yaml.safe_load(open("config.yaml"))["filter"]
+    assert is_priority_relevant("市営住宅 外壁改修工事に係る調査", f)
+    assert not is_priority_relevant("庁舎清掃業務", f)

@@ -203,3 +203,11 @@ def is_building_consulting(title: str, summary: str, f: dict) -> bool:
     if not any(norm(x) in t for x in f.get("title_terms", [])):
         return False
     return any(norm(x) in full for x in f.get("building_terms", []))
+
+
+def is_priority_relevant(title: str, f: dict) -> bool:
+    """重点地域用の緩い判定: 除外語がなく、業務語か建築語が題名にある"""
+    t = norm(title)
+    if any(norm(x) in t for x in f.get("exclude_terms", [])):
+        return False
+    return any(norm(x) in t for x in f.get("title_terms", []) + f.get("building_terms", []))

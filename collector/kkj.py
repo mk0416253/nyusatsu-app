@@ -13,6 +13,11 @@ from .common import Http, classify_work, is_building_consulting, is_general_comp
 
 API = "https://www.kkj.go.jp/api/"
 CATEGORY = {"construction": "1", "goods": "2", "services": "3"}
+PREF_NAME = {
+    "24": "三重県", "25": "滋賀県", "26": "京都府", "27": "大阪府", "28": "兵庫県", "29": "奈良県", "30": "和歌山県",
+    "31": "鳥取県", "32": "島根県", "33": "岡山県", "34": "広島県", "35": "山口県",
+    "40": "福岡県", "41": "佐賀県", "42": "長崎県", "43": "熊本県", "44": "大分県", "45": "宮崎県", "46": "鹿児島県", "47": "沖縄県",
+}
 
 
 def _text(el: ET.Element, tag: str) -> str:
@@ -60,52 +65,75 @@ def parse_xml(xml_bytes: bytes) -> tuple[int, list[dict]]:
     return total, items
 
 
+def _keep(it: dict, cfg: dict, work_types: dict, relaxed: bool) -> bool:
+    k = cfg["kkj"]
+    if k.get("only_general_competition", True) and not is_general_competition(it["procedure"], it["title"], it["summary"]):
+        return False
+    flt = cfg.get("filter", {})
+    if relaxed:
+        if not is_priority_relevant(it["title"], flt):
+            return False
+    elif not is_building_consulting(it["title"], it["summary"], flt):
+        return False
+    it["work_types"] = classify_work(it["title"] + " " + it["summary"], work_types)
+    return True
+
+
+def _page_through(http: Http, base: dict, limit: int, log, tag: str):
+    """1条件を最後まで取得するジェネレータ。1ページ目の失敗は例外で返す"""
+    start = 1
+    while True:
+        r = http.get(API, params={**base, "Count": min(1000, limit), "Start": start})
+        total, items = parse_xml(r.content)
+        log(f"[kkj] {tag} start={start} hit={total} got={len(items)}")
+        yield from items
+        start += len(items)
+        if not items or start > min(total, limit):
+            return
+
+
 def collect(cfg: dict, http: Http, work_types: dict, log=print) -> list[dict]:
     k = cfg["kkj"]
     t = today()
-    d_from = (t - timedelta(days=int(k["past_days"]))).isoformat()
-    d_to = (t + timedelta(days=int(k["future_days"]))).isoformat()
+    rng = f'{(t - timedelta(days=int(k["past_days"]))).isoformat()}/{(t + timedelta(days=int(k["future_days"]))).isoformat()}'
     cats = [CATEGORY[c] for c in k.get("categories", ["services"])]
     prefs = k.get("prefectures") or [None]
+    sweep = bool(k.get("region_sweep")) and prefs != [None]
+    limit = int(k["max_per_keyword"])
     found: dict[str, dict] = {}
 
-    for kw in k["keywords"]:
-        for cat in cats:
-            for pref in prefs:
-                start = 1
-                while True:
-                    params = {
-                        "Query": kw,
-                        "Category": cat,
-                        "CFT_Issue_Date": f"{d_from}/{d_to}",
-                        "Count": min(1000, int(k["max_per_keyword"])),
-                        "Start": start,
-                    }
+    def add(items, relaxed):
+        for it in items:
+            if _keep(it, cfg, work_types, relaxed):
+                found.setdefault(it["id"], it)
+
+    for pref in prefs:
+        name = PREF_NAME.get(pref or "", "")
+        relaxed = bool(pref)
+        done = False
+        if sweep:
+            # 地域一括: キーワードなしで、その都道府県の全公告を取り、手元で絞る(取りこぼし防止)
+            try:
+                for cat in cats:
+                    for it in _page_through(http, {"LG_Code": pref, "Category": cat, "CFT_Issue_Date": rng}, limit * 20, log, f"{name} cat={cat}"):
+                        if it["prefecture"] and name and it["prefecture"] != name:
+                            continue
+                        add([it], relaxed)
+                done = True
+            except Exception as e:
+                log(f"[kkj] {name} 一括取得に失敗、キーワード検索に切替: {e}")
+        if done:
+            continue
+        for kw in k["keywords"]:
+            for cat in cats:
+                try:
+                    base = {"Query": kw, "Category": cat, "CFT_Issue_Date": rng}
                     if pref:
-                        params["LG_Code"] = pref
-                    try:
-                        r = http.get(API, params=params)
-                        total, items = parse_xml(r.content)
-                    except Exception as e:  # 1キーワードの失敗で全体を止めない
-                        log(f"[kkj] 失敗 kw={kw} cat={cat}: {e}")
-                        break
-                    log(f"[kkj] kw={kw} cat={cat} start={start} hit={total} got={len(items)}")
-                    for it in items:
-                        if pref and it["prefecture"] and it["prefecture"] not in cfg.get("priority_prefectures", []):
+                        base["LG_Code"] = pref
+                    for it in _page_through(http, base, limit, log, f"{name} kw={kw} cat={cat}"):
+                        if pref and it["prefecture"] and name and it["prefecture"] != name:
                             continue
-                        if k.get("only_general_competition", True) and not is_general_competition(
-                            it["procedure"], it["title"], it["summary"]
-                        ):
-                            continue
-                        flt = cfg.get("filter", {})
-                        if it["prefecture"] in cfg.get("priority_prefectures", []):
-                            if not is_priority_relevant(it["title"], flt):
-                                continue
-                        elif not is_building_consulting(it["title"], it["summary"], flt):
-                            continue
-                        it["work_types"] = classify_work(it["title"] + " " + it["summary"], work_types)
-                        found.setdefault(it["id"], it)
-                    start += len(items)
-                    if not items or start > min(total, int(k["max_per_keyword"])):
-                        break
+                        add([it], relaxed)
+                except Exception as e:
+                    log(f"[kkj] 失敗 {name} kw={kw} cat={cat}: {e}")
     return list(found.values())

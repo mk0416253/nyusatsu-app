@@ -17,9 +17,16 @@ def main(argv=None) -> int:
     ap.add_argument("--db", default="data/tenders.sqlite")
     ap.add_argument("--out", default="docs/data.json")
     ap.add_argument("--no-enrich", action="store_true")
+    ap.add_argument("--past-days", type=int, help="取得する過去日数を上書き(高頻度の差分更新用)")
+    ap.add_argument("--enrich-max", type=int, help="本文深掘りの最大件数を上書き")
     a = ap.parse_args(argv)
 
     cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
+    if a.past_days:
+        cfg["kkj"]["past_days"] = a.past_days
+    if a.enrich_max is not None:
+        cfg["enrich"]["max_per_run"] = a.enrich_max
+        cfg["enrich"]["time_budget_min"] = min(3, cfg["enrich"].get("time_budget_min", 8))
     con = store.open_db(a.db)
     wt = cfg["work_types"]
     kws = cfg["kkj"]["keywords"]

@@ -7,9 +7,20 @@
 #   level:        国 / 都道府県 / 市区町村 / 独法・公社
 #   prefecture:   都道府県名(任意)
 #   link_include: リンク文字列にこの語のいずれかを含むものだけ拾う(空なら全リンクをキーワード判定)
+#   render:       js を指定すると、JavaScriptで描画されるサイトもブラウザ経由で読む
 #   pagination:   次ページのリンク文字列(例: "次へ")。最大 max_pages まで追う
 
 sites:
+  - name: 岡山県津山市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    render: js        # JavaScriptで表示されるサイトなので、ブラウザで開いてから読む
+    urls:
+      - https://www.city.tsuyama.lg.jp/article?articleId=69d4b45193498a3390fcd4d7
+    link_include: []
+    max_pages: 1
+
   - name: 例)○○市 入札公告
     enabled: false
     level: 市区町村

@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlparse
 import yaml
 from bs4 import BeautifulSoup
 
-from .common import Http, all_dates, classify_work, is_building_consulting, is_general_competition, norm
+from .common import Http, all_dates, classify_work, is_general_competition, is_priority_relevant, norm
 
 DOC_EXT = (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".zip")
 
@@ -31,6 +31,21 @@ def _robots_ok(http: Http, url: str, cache: dict) -> bool:
         cache[base] = rp
     rp = cache[base]
     return True if rp is None else rp.can_fetch(http.s.headers["User-Agent"], url)
+
+
+def fetch_rendered(url: str, wait_ms: int = 4000) -> tuple[str, str]:
+    """JavaScriptで描画されるサイト用: ヘッドレスブラウザで開いた後のHTMLを返す(最終URL, HTML)"""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        try:
+            pg = br.new_page(locale="ja-JP")
+            pg.goto(url, wait_until="networkidle", timeout=60000)
+            pg.wait_for_timeout(wait_ms)
+            return pg.url, pg.content()
+        finally:
+            br.close()
 
 
 def parse_list_page(html: str, base_url: str, site: dict, keywords: list[str], work_types: dict) -> tuple[list[dict], str | None]:
@@ -101,9 +116,16 @@ def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list
                     log(f"[site] robots.txt により除外: {url}")
                     break
                 try:
-                    r = http.get(url)
-                    r.encoding = r.apparent_encoding or r.encoding
-                    items, url = parse_list_page(r.text, r.url, site, keywords, work_types)
+                    if site.get("render") == "js":
+                        final, html = fetch_rendered(url)
+                    else:
+                        r = http.get(url)
+                        r.encoding = r.apparent_encoding or r.encoding
+                        final, html = r.url, r.text
+                    items, url = parse_list_page(html, final, site, keywords, work_types)
+                    if page == 1 and not items:
+                        n_links = len(BeautifulSoup(html, "html.parser").find_all("a", href=True))
+                        log(f"[site] {site['name']}: 該当0件(ページ内リンク{n_links}本)。link_include/renderの設定を確認")
                 except Exception as e:
                     log(f"[site] 失敗 {site['name']} {url}: {e}")
                     break
@@ -112,7 +134,7 @@ def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list
                         it["procedure"], it["title"], it["summary"]
                     ):
                         continue
-                    if not is_building_consulting(it["title"], it["summary"], cfg.get("filter", {})):
+                    if not is_priority_relevant(it["title"] + " " + it["summary"], cfg.get("filter", {})):
                         continue
                     out.setdefault(it["id"], it)
                 log(f"[site] {site['name']} p{page}: {len(items)}件")

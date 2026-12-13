@@ -9,7 +9,13 @@ from .common import Http, extract_conditions, norm
 
 
 def fetch_text(http: Http, url: str, max_pdf_pages: int = 6) -> str:
-    r = http.get(url)
+    r = http.get(url, stream=True)
+    try:
+        if int(r.headers.get("Content-Length", 0)) > 6_000_000:  # 大きすぎるファイルは読まない
+            r.close()
+            return ""
+    except ValueError:
+        pass
     ctype = r.headers.get("Content-Type", "").lower()
     if "pdf" in ctype or url.lower().endswith(".pdf"):
         try:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 
 import yaml
 
@@ -26,7 +27,8 @@ def main(argv=None) -> int:
     if cfg["kkj"].get("enabled"):
         http = Http(cfg["user_agent"], float(cfg["kkj"].get("request_interval_sec", 1)))
         items = kkj.collect(cfg, http, wt)
-        print("kkj:", "新規%d 更新%d" % store.upsert(con, items))
+        print("kkj:", "新規%d 更新%d" % store.upsert(con, items), flush=True)
+        store.export_json(con, a.out)  # 先に保存(深掘りが長引いても結果は残す)
 
     if cfg["sites"].get("enabled"):
         items = sites.collect(cfg, kws, wt)
@@ -35,11 +37,19 @@ def main(argv=None) -> int:
     if cfg["enrich"].get("enabled") and not a.no_enrich:
         http = Http(cfg["user_agent"], 1.5)
         todo = store.pending_enrich(con, int(cfg["enrich"]["max_per_run"]))
+        deadline = time.time() + 60 * float(cfg["enrich"].get("time_budget_min", 8))
+        done = []
         for it in todo:
+            if time.time() > deadline:
+                print("enrich: 時間切れのため残りは次回に回します", flush=True)
+                break
             enrich.enrich_item(it, http, int(cfg["enrich"]["max_pdf_pages"]))
             it["enriched"] = True  # 失敗しても再試行ループを避ける
-        store.upsert(con, todo)
-        print(f"enrich: {len(todo)}件")
+            done.append(it)
+            if len(done) % 10 == 0:
+                print(f"enrich: {len(done)}件", flush=True)
+        store.upsert(con, done)
+        print(f"enrich: {len(done)}件 完了", flush=True)
 
     n = store.export_json(con, a.out)
     print(f"出力: {a.out} ({n}件)")

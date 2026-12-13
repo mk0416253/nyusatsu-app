@@ -1,7 +1,5 @@
 name: collect-municipal-sites
 on:
-  schedule:
-    - cron: "5-59/10 * * * *"   # 10分ごと(官公需の更新と5分ずらす): 自治体HP(sites.yaml)の巡回
   workflow_dispatch:
     inputs:
       only:

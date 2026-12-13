@@ -1,25 +1,32 @@
 name: collect-and-publish
+# GitHubの定期実行(cron)は10分間隔だと数時間飛ばされることがあるため、
+# 「実行の最後に、次の実行を自分で起動する」ループ方式で10分ごとに更新します。
+# cron は、ループが途切れたときの再起動(30分ごと)と、毎朝の全件更新だけに使います。
 on:
   schedule:
-    - cron: "*/10 * * * *"   # 10分ごと: 直近3日分だけ差分更新(軽量)
-    - cron: "0 21 * * *"     # 毎日 06:00 JST: 全期間の取得+本文の深掘り
+    - cron: "*/30 * * * *"   # 見張り役: ループが止まっていたら再開
+    - cron: "0 21 * * *"     # 毎日 06:00 JST: 直近14日の取得+本文の深掘り
   workflow_dispatch:
     inputs:
       past_days:
-        description: "手動実行で遡る日数(初回は120推奨)"
-        default: "120"
+        description: "遡る日数(通常は3。初回や取り直しは120など)"
+        default: "3"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: collect
   cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     env:
       PYTHONUNBUFFERED: "1"
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - name: start time
+        run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
@@ -31,12 +38,12 @@ jobs:
         run: |
           mkdir -p data
           git fetch --depth=1 origin data 2>/dev/null && git show FETCH_HEAD:tenders.jsonl.gz > data/tenders.jsonl.gz || echo "初回: 前回データなし"
-      - name: collect (full)
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *'
-        run: python -m collector.run --past-days ${{ github.event_name == 'schedule' && '14' || inputs.past_days }}
-      - name: collect (incremental)
-        if: github.event_name == 'schedule' && github.event.schedule != '0 21 * * *'
-        run: python -m collector.run --past-days 3 --enrich-max 15 --skip-sites
+      - name: collect (daily)
+        if: github.event.schedule == '0 21 * * *'
+        run: python -m collector.run --past-days 14
+      - name: collect (官公需 + 自治体HP)
+        if: github.event.schedule != '0 21 * * *'
+        run: python -m collector.run --past-days ${{ inputs.past_days || '3' }} --enrich-max 20
       - name: publish to data branch (履歴を残さず上書き)
         if: always()
         run: |
@@ -51,4 +58,10 @@ jobs:
           git add -A
           git commit -q -m "data $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
-# 公開: Settings > Pages > Branch: data / Folder: (root)
+      - name: next run (10分後に自分を起動)
+        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *')
+        run: |
+          elapsed=$(( $(date +%s) - START ))
+          wait=$(( 600 - elapsed ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          gh workflow run collect.yml --ref "${{ github.ref_name }}" -f past_days=3

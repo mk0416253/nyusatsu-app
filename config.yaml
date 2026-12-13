@@ -62,7 +62,8 @@ filter:
 sites:
   enabled: true
   file: sites.yaml
-  request_interval_sec: 2.0
+  request_interval_sec: 1.0   # 同じサイトへの間隔(秒)。サイトごとに並列で巡回
+  workers: 8
 
 # --- 詳細ページ/PDFから入札条件を深掘りする ---
 enrich:

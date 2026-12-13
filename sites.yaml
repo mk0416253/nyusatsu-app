@@ -20,6 +20,7 @@ sites:
     render: js        # JavaScriptで表示されるサイトなので、ブラウザで開いてから読む
     urls:
       - https://www.city.tsuyama.lg.jp/article?articleId=69d4b45193498a3390fcd4d7
+      - https://www.city.tsuyama.lg.jp/categoryCuration?themeId=4001
     link_include: []
     max_pages: 1
 
@@ -52,3 +53,869 @@ sites:
       - https://www.example.go.jp/procurement/index.html
     link_include: []
     max_pages: 2
+
+  # ---- 自治体の入札・契約ページ(提供資料より生成): 入口ページから下位の入札公告ページを辿る ----
+  - name: 兵庫県たつの市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.tatsuno.lg.jp/soshiki/1001/gyomu/nyuusatsukeiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県三木市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.miki.lg.jp/life/5/37/171/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県三田市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.sanda.lg.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県上郡町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.kamigori.hyogo.jp/sangyo_shigoto/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県丹波市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.tamba.lg.jp/shigoto/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県丹波篠山市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.tambasasayama.lg.jp/soshikikarasagasu/kanzaikeiyakuka/jigyoshanohohe/3/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県伊丹市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.itami.lg.jp/business_sangyo/5/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県佐用町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.sayo.lg.jp/cms-sypher/www/business/result.jsp?life_genre=068
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県加古川市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.kakogawa.lg.jp/jigyoshanokatae/nyusatsukeiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県加東市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.kato.lg.jp/shigoto_sangyo/nyusatsu_keiyakujoho/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県加西市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.kasai.hyogo.jp/life/4/22/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県南あわじ市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.minamiawaji.hyogo.jp/life/2/13/76/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県多可町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.taka.lg.jp/jigyo/tender-info/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県太子町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.hyogo-taishi.lg.jp/jigyousya/nyusatukeiyakukensa/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県姫路市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.himeji.lg.jp/sangyo/category/4-3-2-0-0-0-0-0-0-0.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県宍粟市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.shiso.lg.jp/jigyosha/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県宝塚市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.takarazuka.hyogo.jp/1060684/1060713/keiyaku/1008681/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県小野市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.ono.hyogo.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県尼崎市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.amagasaki.hyogo.jp/sangyo/nyusatu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県川西市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.kawanishi.hyogo.jp/business/nyusatsu/nyusatsukeiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県市川町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.ichikawa.lg.jp/menu/20
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県播磨町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.harima.lg.jp/somu/business/nyusatsu/nyusatsu.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県新温泉町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.shinonsen.hyogo.jp/p/list/C2411/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県明石市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.akashi.lg.jp/zaimu/keiyaku_ka/top.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県朝来市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.asago.hyogo.jp/life/2/20/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県洲本市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.sumoto.lg.jp/soshiki/3/5138.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県淡路市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.awaji.lg.jp/life/5/15/73/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県猪名川町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.inagawa.lg.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県相生市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.aioi.lg.jp/life/2/20/
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県神戸市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.kobe.lg.jp/a05182/business/contract/bid/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県神河町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.kamikawa.hyogo.jp/category/6-7-0-0-0-0-0-0-0-0.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県福崎町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.fukusaki.hyogo.jp/category/4-4-0-0-0-0-0-0-0-0.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県稲美町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.hyogo-inami.lg.jp/category/3-1-0-0-0-0-0-0-0-0.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県芦屋市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.ashiya.lg.jp/keiyaku/nyuusatsu.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県西宮市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.nishi.or.jp/jigyoshajoho/keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県西脇市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.nishiwaki.lg.jp/kakukanogoannai/soumubu/keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県豊岡市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.toyooka.lg.jp/shisei/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県赤穂市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.ako.lg.jp/bijinesu/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県養父市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.yabu.hyogo.jp/jigyosha/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県香美町
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.town.mikata-kami.lg.jp/jigyoshanominasamahe/nyusatsu-keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 兵庫県高砂市
+    enabled: true
+    level: 市区町村
+    prefecture: 兵庫県
+    urls:
+    - https://www.city.takasago.lg.jp/soshikikarasagasu/keiyakukanzaika/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県久米南町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.kumenan.lg.jp/industry_business/nyuusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県井原市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.ibara.okayama.jp/soshiki/list7-1.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県倉敷市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.kurashiki.okayama.jp/business/contract/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県備前市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.bizen.okayama.jp/life/2/17/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県勝央町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.shoo.lg.jp/soshiki/list7-1.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県吉備中央町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.kibichuo.lg.jp/life/2/2/34/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県和気町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.wake.lg.jp/shigoto/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県奈義町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.nagi.okayama.jp/gyousei/nourin_jigyousha/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県岡山市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.okayama.jp/jigyosha/category/5-3-0-0-0-0-0-0-0-0.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県新庄村
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - http://www.vill.shinjo.okayama.jp/index.php?id=1247
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県早島町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.hayashima.lg.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県浅口市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.asakuchi.lg.jp/life/2/16/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県瀬戸内市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.setouchi.lg.jp/life/4/16/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県玉野市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.tamano.lg.jp/life/2/15/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県真庭市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.maniwa.lg.jp/life/5/26/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県矢掛町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.yakage.okayama.jp/gyosei/nyusatsu/nyusatsu.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県笠岡市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.kasaoka.okayama.jp/life/2/16/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県総社市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.soja.okayama.jp/soshiki/list7-1.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県美作市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.mimasaka.lg.jp/soshiki/soumu/kanzai/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県美咲町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.okayama-misaki.lg.jp/shigoto-sangyo/nyusatsu-keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県西粟倉村
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.vill.nishiawakura.okayama.jp/wp/category/gyousei/%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県赤磐市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.akaiwa.lg.jp/annai/zaimu/kanzai/jigyousya/nyuusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県里庄町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.satosho.okayama.jp/life/2/16/
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県鏡野町
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.town.kagamino.lg.jp/soshiki/3/2147.html
+    crawl: 1
+    max_pages: 1
+  - name: 岡山県高梁市
+    enabled: true
+    level: 市区町村
+    prefecture: 岡山県
+    urls:
+    - https://www.city.takahashi.lg.jp/life/2/24/104/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県三原市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.mihara.hiroshima.jp/life/2/17/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県三次市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.miyoshi.hiroshima.jp/life/5/38/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県世羅町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.sera.hiroshima.jp/soshiki/13/4665.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県北広島町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.kitahiroshima.lg.jp/life/2/13/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県呉市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.kure.lg.jp/life/2/24/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県坂町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.saka.lg.jp/category/%E4%BA%8B%E6%A5%AD%E8%80%85%E3%81%AE%E6%96%B9%E3%81%B8/%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84/%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84-%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県大崎上島町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.osakikamijima.hiroshima.jp/sangyo/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県大竹市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.otake.hiroshima.jp/soshiki/kensetsu/kanri/gyomu/4/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県安芸太田町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.akiota.jp/life/3/17/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県安芸高田市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.akitakata.jp/ja/jigyou/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県尾道市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.onomichi.hiroshima.jp/life/2/16/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県広島市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.hiroshima.lg.jp/business/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県庄原市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.shobara.hiroshima.jp/main/government/keiyaku/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県府中市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.fuchu.hiroshima.jp/jigyosha/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県府中町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.fuchu.hiroshima.jp/life/3/25/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県廿日市市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.hatsukaichi.hiroshima.jp/life/2/19/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県東広島市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.higashihiroshima.lg.jp/sangyo/nyusatsu/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 広島県江田島市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.etajima.hiroshima.jp/cms/categories/show/526
+    crawl: 1
+    max_pages: 1
+  - name: 広島県海田町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.kaita.lg.jp/life/2/16/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県熊野町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.town.kumano.lg.jp/12/13/index.html3%81%AE%E6%96%B9%E3%81%B8/%E5%85%A5%E6%9C%AD%E3%83%BB%1%E7%B4%84-%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県神石高原町
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.jinsekigun.jp/town/3/nyusatsu/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県福山市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.fukuyama.hiroshima.jp/life/2/17/
+    crawl: 1
+    max_pages: 1
+  - name: 広島県竹原市
+    enabled: true
+    level: 市区町村
+    prefecture: 広島県
+    urls:
+    - https://www.city.takehara.lg.jp/soshikikarasagasu/zaiseika/gyomuannai/3/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県三朝町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.misasa.tottori.jp/1455/1490/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県伯耆町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.houki-town.jp/new1/10/3/8/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県倉吉市
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.city.kurayoshi.lg.jp/6243.htm
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県八頭町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.yazu.tottori.jp/life/sub/4/4/25/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県北栄町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.e-hokuei.net/soshiki/list7-1.html
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県南部町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.nanbu.tottori.jp/admin/chosei/contract/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県境港市
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.city.sakaiminato.lg.jp/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県大山町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.daisen.jp/business/1/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県岩美町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.iwami.gr.jp/3061.htm
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県日南町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.nichinan.lg.jp/soshikikarasagasu/somuka/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県日吉津村
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.hiezu.jp/%E5%90%84%E8%AA%B2%E4%B8%80%E8%A6%A7/%E7%B7%8F%E5%8B%99%E8%AA%B2%EF%BC%88%E7%B7%8F%E5%8B%99%E5%AE%A4%EF%BC%89/%E5%85%A5%E6%9C%AD%E3%83%BB%E5%A5%91%E7%B4%84/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県日野町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.hino.tottori.jp/1179.htm
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県智頭町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www1.town.chizu.tottori.jp/chizu/kensetsu_nourin/23/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県江府町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town-kofu.jp/2/1/6/10/s604/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県湯梨浜町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.yurihama.jp/life/4/13/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県琴浦町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.kotoura.tottori.jp/category/bunya/gyoseimachizukuri/nyusatsu/
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県米子市
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.city.yonago.lg.jp/1054.htm
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県若桜町
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.town.wakasa.tottori.jp/shigoto_sangyo/nyusatsu_keiyaku/index.html
+    crawl: 1
+    max_pages: 1
+  - name: 鳥取県鳥取市
+    enabled: true
+    level: 市区町村
+    prefecture: 鳥取県
+    urls:
+    - https://www.city.tottori.lg.jp/site/nyusatsu-keiyaku/
+    crawl: 1
+    max_pages: 1

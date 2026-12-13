@@ -36,7 +36,7 @@ jobs:
         run: python -m collector.run --past-days ${{ github.event_name == 'schedule' && '14' || inputs.past_days }}
       - name: collect (incremental)
         if: github.event_name == 'schedule' && github.event.schedule != '0 21 * * *'
-        run: python -m collector.run --past-days 3 --enrich-max 15
+        run: python -m collector.run --past-days 3 --enrich-max 15 --skip-sites
       - name: publish to data branch (履歴を残さず上書き)
         if: always()
         run: |

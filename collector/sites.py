@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from urllib.parse import urljoin, urlparse
 
@@ -124,6 +125,30 @@ def expand_follow(http: Http, site: dict, url: str, log) -> list[str]:
     return urls
 
 
+CRAWL_DEFAULT = r"入札|公告|公表|発注|契約|業務委託|委託|設計|監理|建築|建設|工事|コンサル"
+CRAWL_SKIP = r"参加資格|資格申請|様式|ダウンロード|要綱|規則|契約書|入札結果|落札結果|結果|低入札|電子入札システム|ログイン"
+
+
+def crawl_pages(http: Http, site: dict, url: str, log) -> list[str]:
+    """入口ページ(カテゴリ/目次)から、入札公告が載っていそうな同一サイト内の下位ページを拾う"""
+    final, html = _get_html(http, site, url)
+    host = urlparse(final).netloc
+    soup = BeautifulSoup(html, "html.parser")
+    pat = re.compile(site.get("crawl_match", CRAWL_DEFAULT))
+    skip = re.compile(site.get("crawl_skip", CRAWL_SKIP))
+    urls = [final]
+    for a in soup.find_all("a", href=True):
+        label = norm(a.get_text(" ", strip=True))
+        u = urljoin(final, a["href"]).split("#")[0]
+        if urlparse(u).netloc != host or u in urls or u.lower().endswith(DOC_EXT):
+            continue
+        if pat.search(label) and not skip.search(label):
+            urls.append(u)
+    urls = urls[: 1 + int(site.get("crawl_limit", 10))]
+    log(f"[site] {site['name']}: 下位ページ候補 {len(urls) - 1}件")
+    return urls
+
+
 def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict, log) -> list[dict]:
     """「○月○日入札情報」のように1文書に複数案件がまとまるサイト用:
     文書本文を読み、設計・監理・診断などに当たる行があれば1件として登録(行は概要に残す)"""
@@ -171,58 +196,70 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
     return out
 
 
+def _collect_site(site: dict, cfg: dict, keywords: list[str], work_types: dict, log) -> list[dict]:
+    sc = cfg["sites"]
+    http = Http(cfg["user_agent"], float(sc.get("request_interval_sec", 1.0)))
+    robots: dict = {}
+    out: dict[str, dict] = {}
+    urls: list[str] = []
+    for u in site["urls"]:
+        try:
+            for f in expand_follow(http, site, u, log):
+                urls += crawl_pages(http, site, f, log) if site.get("crawl") else [f]
+        except Exception as e:
+            log(f"[site] 失敗 {site['name']} {u}: {e}")
+    for url in urls:
+        if site.get("bundle"):
+            try:
+                for it in collect_bundle(http, site, url, cfg, work_types, log):
+                    out.setdefault(it["id"], it)
+            except Exception as e:
+                log(f"[site] 失敗 {site['name']} {url}: {e}")
+            continue
+        page, seen = 0, set()
+        while url and url not in seen and page < int(site.get("max_pages", 1)):
+            seen.add(url)
+            page += 1
+            if not _robots_ok(http, url, robots):
+                log(f"[site] robots.txt により除外: {url}")
+                break
+            try:
+                final, html = _get_html(http, site, url)
+                items, url = parse_list_page(html, final, site, keywords, work_types)
+            except Exception as e:
+                log(f"[site] 失敗 {site['name']} {url}: {e}")
+                break
+            for it in items:
+                if sc.get("only_general_competition", True) and not is_general_competition(it["procedure"], it["title"], it["summary"]):
+                    continue
+                if not is_priority_relevant(it["title"] + " " + it["summary"], cfg.get("filter", {})):
+                    continue
+                out.setdefault(it["id"], it)
+    log(f"[site] {site['name']}: {len(out)}件")
+    return list(out.values())
+
+
 def collect(cfg: dict, keywords: list[str], work_types: dict, log=print) -> list[dict]:
     sc = cfg["sites"]
     with open(sc["file"], encoding="utf-8") as f:
-        sites = (yaml.safe_load(f) or {}).get("sites", [])
-    http = Http(cfg["user_agent"], float(sc.get("request_interval_sec", 2)))
-    robots: dict = {}
+        sites = [x for x in (yaml.safe_load(f) or {}).get("sites", []) if x.get("enabled")]
+    js = [x for x in sites if x.get("render") == "js"]
+    plain = [x for x in sites if x.get("render") != "js"]
     out: dict[str, dict] = {}
-    for site in sites:
-        if not site.get("enabled"):
-            continue
-        urls = []
-        for u in site["urls"]:
-            try:
-                urls += expand_follow(http, site, u, log)
-            except Exception as e:
-                log(f"[site] 失敗 {site['name']} {u}: {e}")
-        for url in urls:
-            if site.get("bundle"):
-                try:
-                    for it in collect_bundle(http, site, url, cfg, work_types, log):
-                        out.setdefault(it["id"], it)
-                except Exception as e:
-                    log(f"[site] 失敗 {site['name']} {url}: {e}")
-                continue
-            page, seen = 0, set()
-            while url and url not in seen and page < int(site.get("max_pages", 1)):
-                seen.add(url)
-                page += 1
-                if not _robots_ok(http, url, robots):
-                    log(f"[site] robots.txt により除外: {url}")
-                    break
-                try:
-                    if site.get("render") == "js":
-                        final, html = fetch_rendered(url)
-                    else:
-                        r = http.get(url)
-                        r.encoding = r.apparent_encoding or r.encoding
-                        final, html = r.url, r.text
-                    items, url = parse_list_page(html, final, site, keywords, work_types)
-                    if page == 1 and not items:
-                        n_links = len(BeautifulSoup(html, "html.parser").find_all("a", href=True))
-                        log(f"[site] {site['name']}: 該当0件(ページ内リンク{n_links}本)。link_include/renderの設定を確認")
-                except Exception as e:
-                    log(f"[site] 失敗 {site['name']} {url}: {e}")
-                    break
-                for it in items:
-                    if sc.get("only_general_competition", True) and not is_general_competition(
-                        it["procedure"], it["title"], it["summary"]
-                    ):
-                        continue
-                    if not is_priority_relevant(it["title"] + " " + it["summary"], cfg.get("filter", {})):
-                        continue
-                    out.setdefault(it["id"], it)
-                log(f"[site] {site['name']} p{page}: {len(items)}件")
+
+    def run(site):
+        try:
+            return _collect_site(site, cfg, keywords, work_types, log)
+        except Exception as e:  # 1サイトの失敗で全体を止めない
+            log(f"[site] 失敗 {site['name']}: {e}")
+            return []
+
+    with ThreadPoolExecutor(max_workers=int(sc.get("workers", 8))) as ex:
+        for res in ex.map(run, plain):
+            for it in res:
+                out.setdefault(it["id"], it)
+    for site in js:  # ブラウザ描画は1つずつ
+        for it in run(site):
+            out.setdefault(it["id"], it)
+    log(f"[site] 合計 {len(out)}件(対象{len(sites)}サイト)")
     return list(out.values())

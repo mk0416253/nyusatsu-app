@@ -18,6 +18,8 @@ def main(argv=None) -> int:
     ap.add_argument("--snapshot", default="data/tenders.jsonl.gz")
     ap.add_argument("--out", default="docs/data.json")
     ap.add_argument("--no-enrich", action="store_true")
+    ap.add_argument("--sites-only", action="store_true", help="自治体HPの巡回だけ行う")
+    ap.add_argument("--skip-sites", action="store_true", help="自治体HPの巡回を省く(10分更新用)")
     ap.add_argument("--past-days", type=int, help="取得する過去日数を上書き(高頻度の差分更新用)")
     ap.add_argument("--enrich-max", type=int, help="本文深掘りの最大件数を上書き")
     a = ap.parse_args(argv)
@@ -33,13 +35,13 @@ def main(argv=None) -> int:
     wt = cfg["work_types"]
     kws = cfg["kkj"]["keywords"]
 
-    if cfg["kkj"].get("enabled"):
+    if cfg["kkj"].get("enabled") and not a.sites_only:
         http = Http(cfg["user_agent"], float(cfg["kkj"].get("request_interval_sec", 1)))
         items = kkj.collect(cfg, http, wt)
         print("kkj:", "新規%d 更新%d" % store.upsert(con, items), flush=True)
         store.export_json(con, a.out); store.save_snapshot(con, a.snapshot)  # 先に保存(深掘りが長引いても結果は残す)
 
-    if cfg["sites"].get("enabled"):
+    if cfg["sites"].get("enabled") and not a.skip_sites:
         items = sites.collect(cfg, kws, wt)
         print("sites:", "新規%d 更新%d" % store.upsert(con, items))
 

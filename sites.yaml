@@ -19,9 +19,10 @@ sites:
     prefecture: 岡山県
     render: js        # JavaScriptで表示されるサイトなので、ブラウザで開いてから読む
     urls:
-      - https://www.city.tsuyama.lg.jp/article?articleId=69d4b45193498a3390fcd4d7
-      - https://www.city.tsuyama.lg.jp/categoryCuration?themeId=4001
-    link_include: []
+      - https://www.city.tsuyama.lg.jp/article?articleId=69d4b45193498a3390fcd4d7   # 入札関連情報(日付ごとの予定PDF)
+    bundle: true      # 「11月27日(一般)」などのPDFの中身を読んで設計・監理等の行を拾う
+    bundle_match: "一般"
+    bundle_days: 60
     max_pages: 1
 
   - name: 岡山県新見市

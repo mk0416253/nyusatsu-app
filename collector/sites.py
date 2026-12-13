@@ -170,6 +170,9 @@ def collect_bundle(http: Http, site: dict, url: str, cfg: dict, work_types: dict
             continue
         seen.add(href)
         d = (all_dates(label) or [None])[0]
+        if not d:  # 「11月27日(一般)」のように年が無いリンクは、URLの20261127 などから日付を補う
+            m = re.search(r"(20\d{2})(\d{2})(\d{2})", href)
+            d = parse_date(f"{m[1]}-{m[2]}-{m[3]}") if m else None
         if d and d < cutoff:
             continue
         try:

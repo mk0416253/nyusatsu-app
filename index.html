@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>建築コンサル 入札情報</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--sub:#667085;--ln:#e4e7ec;--pri:#1f4fd8;--ok:#0a7d4f;--soon:#b45309;--end:#8a919e}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202b;--tx:#e8ebf2;--sub:#98a2b3;--ln:#2a3140;--pri:#6b94ff;--ok:#3ccf91;--soon:#f5a742;--end:#7d8596}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 8px;border-bottom:1px solid var(--ln)}
+h1{font-size:17px;margin:0 0 8px}h1 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:16px}
+.row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.row>*{flex:1 1 30%;min-width:0}
+.tabs{display:flex;gap:6px;margin-top:8px}.tab{flex:1;padding:8px 4px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:14px;text-align:center}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{padding:10px 12px 60px;max-width:860px;margin:auto}
+.meta{color:var(--sub);font-size:12px;margin:4px 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:15px;margin:4px 0 6px;line-height:1.4}.card a{color:inherit;text-decoration:none}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid}
+.st.受付中{color:var(--ok)}.st.予定{color:var(--soon)}.st.終了{color:var(--end)}
+.org{color:var(--sub);font-size:13px}.dates{font-size:13px;margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+.dates b{color:var(--sub);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{font-size:12px;padding:2px 8px;border-radius:6px;background:rgba(31,79,216,.1);color:var(--pri)}
+.chip.w{background:rgba(10,125,79,.12);color:var(--ok)}.chip.m{background:rgba(180,83,9,.12);color:var(--soon)}
+.docs{margin-top:8px;font-size:13px}.docs a{color:var(--pri);margin-right:10px}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+footer{padding:16px 12px 40px;color:var(--sub);font-size:12px;text-align:center}
+button.more{width:100%;padding:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>建築コンサル 入札情報<small id="upd"></small></h1>
+  <input id="q" type="search" placeholder="キーワード(例: 耐震診断 学校 東京)">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-s="active">受付中+予定</button>
+    <button class="tab" data-s="受付中">受付中</button>
+    <button class="tab" data-s="予定">予定</button>
+    <button class="tab" data-s="終了">過去</button>
+  </div>
+  <div class="row">
+    <select id="pref"><option value="">都道府県: すべて</option></select>
+    <select id="work"><option value="">業務: すべて</option></select>
+    <select id="cond"><option value="">条件: すべて</option></select>
+  </div>
+  <div class="row">
+    <select id="city" disabled><option value="">市区町村: 県を選択</option></select>
+    <select id="level"><option value="">機関: すべて</option><option>国・独法等</option><option>都道府県</option><option>市区町村</option><option>独法・公社</option></select>
+    <select id="sort"><option value="deadline">締切が近い順</option><option value="new">公告が新しい順</option><option value="amount">金額が大きい順</option></select>
+  </div>
+</header>
+<main><div class="meta" id="meta"></div><div id="list"></div><button class="more" id="more" hidden>さらに表示</button></main>
+<footer>出典: 官公需情報ポータルサイト(中小企業庁)ほか各発注機関HP。<br>入札条件は本文からの自動抽出です。必ず公告原本で確認してください。</footer>
+<script>
+const $=id=>document.getElementById(id);
+let ALL=[],state="active",shown=40;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yen=n=>n>=1e8?(n/1e8).toFixed(2).replace(/\.?0+$/,"")+"億円":n>=1e4?Math.round(n/1e4).toLocaleString()+"万円":n+"円";
+const fd=d=>d?d.replace(/^(\d{4})-(\d\d)-(\d\d)$/,(_,y,m,dd)=>`${y}/${+m}/${+dd}`):"—";
+function days(d){if(!d)return"";const t=Math.round((new Date(d)-new Date(new Date().toDateString()))/864e5);return t>=0?`(あと${t}日)`:""}
+function cityOf(i){
+  if(i.city)return i.city.replace(/^.{2,3}[都道府県]/,"");
+  const o=(i.org||"").replace(/^.{2,3}[都道府県](?=.+[市区町村])/,"");
+  const m=o.match(/^(.+?[市区町村])/);
+  return m&&!/^(法務|農林|国土|財務)/.test(m[1])?m[1]:"";
+}
+function refreshCities(){
+  const p=$("pref").value,c=$("city"),prev=c.value;
+  if(!p){c.innerHTML='<option value="">市区町村: 県を選択</option>';c.disabled=true;return}
+  const cnt={};ALL.filter(i=>i.prefecture===p).forEach(i=>{const k=i._city||"";cnt[k]=(cnt[k]||0)+1});
+  const names=Object.keys(cnt).filter(Boolean).sort((a,b)=>a.localeCompare(b,"ja"));
+  c.innerHTML='<option value="">市区町村: すべて ('+ALL.filter(i=>i.prefecture===p).length+')</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)} (${cnt[n]})</option>`).join("")+(cnt[""]?`<option value="__none">県・国の機関など (${cnt[""]})</option>`:"");
+  c.disabled=false;c.value=names.includes(prev)?prev:"";
+}
+async function init(){
+  const r=await fetch("data.json?"+Date.now());const j=await r.json();ALL=j.items;ALL.forEach(i=>i._city=cityOf(i));
+  $("upd").textContent="更新 "+j.updated_at.replace("T"," ");
+  fill("pref",[...new Set(ALL.map(i=>i.prefecture).filter(Boolean))].sort(),"都道府県");
+  fill("work",[...new Set(ALL.flatMap(i=>i.work_types||[]))].sort(),"業務");
+  fill("cond",[...new Set(ALL.flatMap(i=>i.conditions||[]))].sort(),"条件");
+  render();
+}
+function fill(id,vals,label){const s=$(id);vals.forEach(v=>s.insertAdjacentHTML("beforeend",`<option>${esc(v)}</option>`))}
+function filtered(){
+  const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),p=$("pref").value,w=$("work").value,c=$("cond").value,l=$("level").value,cy=$("city").value;
+  let a=ALL.filter(i=>(state==="active"?i.status!=="終了":i.status===state)&&(!p||i.prefecture===p)&&(!w||(i.work_types||[]).includes(w))&&(!c||(i.conditions||[]).includes(c))&&(!l||i.level===l)&&(!cy||(cy==="__none"?!i._city:i._city===cy)));
+  if(q.length)a=a.filter(i=>{const h=(i.title+i.org+i.prefecture+i.city+(i.work_types||[]).join()+(i.conditions||[]).join()+(i.summary||"")).toLowerCase();return q.every(x=>h.includes(x))});
+  const s=$("sort").value;
+  if(s==="deadline")a.sort((x,y)=>state==="終了"?(y.deadline||"").localeCompare(x.deadline||""):(x.deadline||"9999").localeCompare(y.deadline||"9999"));
+  else if(s==="new")a.sort((x,y)=>(y.issue_date||"").localeCompare(x.issue_date||""));
+  else a.sort((x,y)=>(y.amount_yen||0)-(x.amount_yen||0));
+  return a;
+}
+function render(){
+  const a=filtered();$("meta").textContent=`${a.length}件`;
+  $("list").innerHTML=a.length?a.slice(0,shown).map(card).join(""):'<div class="empty">該当する案件がありません</div>';
+  $("more").hidden=a.length<=shown;
+}
+function card(i){
+  const place=[i.prefecture,i.city].filter(Boolean).join(" ");
+  const docs=(i.attachments||[]).slice(0,4).map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">📎 ${esc((d.name||"添付").slice(0,24))}</a>`).join("");
+  const chips=[...(i.work_types||[]).map(x=>`<span class="chip w">${esc(x)}</span>`),
+    ...(i.grades||[]).map(x=>`<span class="chip m">${esc(x)}等級</span>`),
+    ...(i.conditions||[]).map(x=>`<span class="chip">${esc(x)}</span>`)].join("");
+  return `<div class="card"><span class="st ${i.status}">${i.status}</span> <span class="org">${esc(i.level)}</span>
+  <h2><a href="${esc(i.url||"#")}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
+  <div class="org">${esc(i.org)}${place&&!i.org.includes(place)?" / "+esc(place):""}</div>
+  <div class="dates"><b>公告</b><span>${fd(i.issue_date)}</span><b>締切</b><span>${fd(i.deadline)} ${days(i.deadline)}</span>
+  ${i.opening_date?`<b>開札</b><span>${fd(i.opening_date)}</span>`:""}${i.amount_yen?`<b>金額目安</b><span>${yen(i.amount_yen)}</span>`:""}${i.period_end?`<b>履行期限</b><span>${fd(i.period_end)}</span>`:""}</div>
+  <div class="chips">${chips||'<span class="org">条件: 公告原本を確認</span>'}</div>${docs?`<div class="docs">${docs}</div>`:""}</div>`;
+}
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));b.classList.add("on");state=b.dataset.s;shown=40;render()};
+["q","pref","city","work","cond","level","sort"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="pref")refreshCities();shown=40;render()}));
+$("more").onclick=()=>{shown+=40;render()};
+init().catch(e=>{$("list").innerHTML='<div class="empty">data.json を読み込めません。収集を一度実行してください。</div>'});
+</script>
+</body>
+</html>
